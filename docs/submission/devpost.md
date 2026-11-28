@@ -11,13 +11,15 @@ Tie-Out
 
 ## Tagline (max 200 characters)
 
-A status page says Nov 6 and Mitch. Jira says no due date and someone else. Tie-Out checks the dates, owners and statuses on Confluence pages against Jira and rewrites the wrong cell.
+The launch status page says the email goes out Dec 15. Jira says Dec 22. Tie-Out checks the dates, owners and statuses on Confluence pages against Jira and rewrites the wrong cell.
 
 ## Inspiration
 
-Program managers, marketing operations leads and HR coordinators often keep a weekly status page in Confluence: a table of work items with an owner, a due date and a status. The work is tracked in Jira and keeps changing, and the page gets updated when someone remembers.
+Program managers, marketing operations leads and HR coordinators often keep a weekly status page in Confluence: a table of work items with an owner, a due date and a status, read at the Thursday leadership sync. The work is tracked in Jira and keeps changing, and the page gets updated when someone remembers.
 
-I wanted to see what an AI assistant does with such a page, so I tried it on a Codegeist demo site. I took the sample status page Tie-Out builds, which has a few facts written wrong on purpose, and removed the note that says so. Its row for MOBL-57 says "Mitch Davis, Nov 6, 2026". In Jira, MOBL-57 has no due date and is assigned to someone else. On 27 November I asked Rovo, in three fresh chats, to "summarise the Weekly status table on this page for my manager". Each time it reported MOBL-57 as due Nov 6, owned by Mitch Davis, and overdue. When I asked once instead "Who owns MOBL-57 and when is it due?", Rovo looked in Jira and pointed out that the page disagreed. On the copy that still had the note, Rovo also checked Jira before summarising. Rovo got the facts right when something prompted it to look. When it summarised an ordinary page, it took the values from the page. Then I chose the Tie-Out agent in Rovo and asked the same thing, again in three fresh chats. Each summary used Jira's values and listed what it had corrected.
+On the Codegeist demo site I wrote one for a holiday marketing campaign: six campaign work items under the launch, each with its owner, due date and status, all matching Jira. Then, in Jira, the launch email slipped from Dec 15 to Dec 22 and the product documentation got a new owner. About three seconds later the page showed "Tie-Out: 3 out of date" and a banner; the email date is written twice on the page, once in the table and once in the summary.
+
+I also wanted to see what an AI assistant does with such a page. On the marketing page, Rovo's summary checked the work items in Jira and flagged both changes, in 3 of 3 runs. On a second page, an onboarding status page made from Tie-Out's sample with two facts written wrong on purpose and the note removed, Rovo used the page's values in 4 of 4 runs. It reported a work item as three weeks overdue that has no due date in Jira. When Rovo checked, its answer said so; when it didn't, the answer read just as confidently. The Tie-Out agent, which calls `verify-claims` before answering, used Jira's values in 4 of 4 runs on the two pages and listed what it had corrected. Every run is recorded in `docs/evidence/rovo-summaries.md`.
 
 This matches an accepted answer on the Atlassian Community: Rovo works from whatever content the user can open, and it does not reliably pick the right version when pages disagree ([thread](https://community.atlassian.com/forums/Rovo-questions/How-does-Rovo-handle-conflicting-or-incomplete-information/qaa-p/3268873)). The other answers there suggest archiving old pages or finding duplicates, which doesn't say which value is right.
 
@@ -29,25 +31,25 @@ I also wanted to know how often pages and Jira disagree, so I ran Tie-Out's engi
 
 Tie-Out reads the due date, owner, status and fix version that a Confluence page states next to a Jira work item: in a table row, in a page-properties table, or in a sentence that names one work item. Priority is read from tables only. It compares each with Jira and marks it as matching, out of date, or not checked, with the reason.
 
-A badge under the page title shows the result, for example "Tie-Out: 3 out of date", and a banner appears while anything is out of date. Clicking the badge opens the report: what the page says, what Jira says, and, from the Jira change history, when the page stopped being right and who made the change ("True until Nov 20, 2026 · changed by Jiyoung Park").
+A badge under the page title shows the result, for example "Tie-Out: 3 out of date", and a banner appears while anything is out of date. Clicking the badge opens the report: what the page says, what Jira says, and, from the Jira change history, when the page stopped being right and who made the change ("True until Nov 28, 2026 · changed by …").
 
-An out-of-date row has a button such as `Write "Dec 17"`. It rewrites that cell or word in the author's own date style and saves a new page version; only that text changes in the page body. "Update from Jira" in the banner does all of them at once. A fact Tie-Out cannot rewrite safely is marked "edit by hand" instead.
+An out-of-date row has a button such as `Write "Dec 22, 2026"`. It rewrites that cell or word in the author's own date style and saves a new page version; only that text changes in the page body. "Update from Jira" in the banner does all of them at once. A fact Tie-Out cannot rewrite safely is marked "edit by hand" instead.
 
-When a work item changes in Jira, an event re-checks only the pages that quote it. On the demo site I timed this twice: the pages were checked again 5 and 8 seconds after the change. In Jira, a panel on the work item lists the pages that quote it and what each one now gets wrong.
+When a work item changes in Jira, an event re-checks only the pages that quote it. On the demo site I timed this three times from the production logs: 3, 5 and 8 seconds after the change. In Jira, a panel on the work item lists the pages that quote it and what each one now gets wrong.
 
 For agents, the Tie-Out Rovo agent and its `verify-before-publish` skill check a draft before it is sent and correct it. The same check is available as three MCP tools through `rovo:mcp`: `verify-claims`, `check-page` and `get-fact`. Custom agents in Rovo Studio can use them, and outside MCP clients can too once an admin turns that on.
 
 When a page is out of date, Tie-Out asks Teamwork Graph who owns the page and which pages it links to, so you can see who should fix it and where the same fact may be repeated.
 
-When every column of a status table is one Tie-Out understands (work item, summary, owner, due date, status, fix version, priority), the report offers "Make this table live". After one more confirmation it replaces the table with a Jira table, the Confluence Jira macro, which shows Jira's current values to everyone who can open Jira. Rows are then sorted by work item key. A table with any other column, such as Notes, is left alone, and the report says which column is in the way.
+When every column of a status table is one Tie-Out understands (work item, summary, owner, due date, status, fix version, priority), the report offers "Make this table live". After one more confirmation it replaces the table with a Jira table, the Confluence Jira macro, which shows Jira's current values to everyone who can open Jira. Rows are then sorted by due date, and the report warns that people who cannot open Jira will see an empty table. A table with any other column, such as Notes, is left alone, and the report says which column is in the way.
 
-Some pages are meant to stay as they were written, such as a design record. A page with the label `tieout-ignore` gets no badge count or banner, starting from its next check. The report can still be opened by hand.
+Some pages are meant to stay as they were written, such as last week's status page or a design record. A page with the label `tieout-ignore` gets no badge count or banner, starting from its next check, and so does every page under it. Labelling a "Weekly status archive" page leaves out all the snapshots below it; labelling a space's home page leaves out the space. The report can still be opened by hand.
 
 ## How it differs from what teams use today
 
 - Stale-page tools flag a page by its age or by how often it is viewed. Tie-Out checks the values on the page against Jira, so a page edited yesterday can be flagged and a page from 2022 can pass.
 - Change-review tools react when a linked work item changes. Tie-Out compares the page with Jira as it is now, whether or not anything changed recently, which is how it found disagreements on the Apache pages that are years old. It can also correct the cell or make the table live.
-- Rovo finds the right value if someone asks about one work item, but only someone who already suspects a problem will ask. A prompt can tell an agent to check; Tie-Out gives it a tool that returns the same answer every time, and puts the same result on the page for people.
+- Rovo sometimes checks Jira on its own: it did on one of my two test pages and not on the other. Tie-Out gives the same result every time, puts it on the page for people who never ask an assistant, and gives agents a tool to check with.
 
 ## How I built it
 
@@ -59,7 +61,7 @@ Modules: `confluence:contentBylineItem` with dynamic properties, `confluence:pag
 
 The report, the Jira panel and the tools read Jira and Confluence as the person using them. The badge works differently. Its count is worked out in the background with the app's access and is shown to everyone who can read the page. For that reason it leaves out facts about work items that have an issue security level or that the app cannot read. In Forge storage Tie-Out keeps page ids and titles, counts and work item keys, never field values.
 
-There are 106 automated tests. They cover the engine and the UI states, and they run the Forge handlers against an in-memory stand-in for the Jira and Confluence REST APIs.
+There are 109 automated tests. They cover the engine and the UI states, and they run the Forge handlers against an in-memory stand-in for the Jira and Confluence REST APIs.
 
 ## Challenges I ran into
 
@@ -79,7 +81,7 @@ So that a correction changes only one cell, Tie-Out records where each fact sits
 
 ## What I learned
 
-The Rovo test showed me that an agent needs the check most on a summary of a page, before it's sent. The `verify-before-publish` skill runs that check, and the agent comparison above is the result.
+Rovo checked Jira on its own more often than I expected. What I couldn't predict was when, and an answer that didn't check looked as sure as one that did. That's why the Tie-Out agent always calls the same check first and says what it corrected.
 
 I learned more from measuring on public data than I would have from another feature.
 

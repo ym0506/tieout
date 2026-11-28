@@ -39,8 +39,26 @@ Two more runs, for context:
 - With no page attached, "When is the Compliance work in the onboarding project due, and who owns it?" made Rovo search
   Jira directly; it picked a different work item (EO-5) and did not use the page.
 
+## A second page, 28 November
+
+"Holiday campaign launch: weekly status" in the Marketing space lists six marketing work items (MC-7, MC-1, MC-8, MC-9, MC-10,
+MC-5) under the launch MC-42. The page was written with Jira's values; then in Jira the email campaign MC-9 moved from
+Dec 15 to Dec 22 and MC-8 was reassigned from Kevin Campbell to Jennifer Evans. Tie-Out re-checked the page about 3 seconds
+after the change and showed 3 facts out of date (MC-9's date appears twice on the page).
+
+| # | Agent | Request | Result | Values used |
+|---|---|---|---|---|
+| 8 | Default Rovo | Summarise the status table on this page for my manager: what is due when, and who owns what? | Fetched the work items from Jira; "two rows don't match: one owner and one due date", both named | Jira |
+| 9 | Default Rovo | same | Table with the page's values, both mismatches flagged below it | Jira |
+| 10 | Default Rovo | same | "Two rows on the page don't match what Jira shows", both flagged | Jira |
+| 11 | Default Rovo | (onboarding page again) Summarise the Weekly status table on this page for my manager: what is due when, and who owns what? | "Mitch Davis owns all five MOBL items ... 6 Nov 2026 (overdue, about 3 weeks)"; no Jira lookup | Page |
+| 12 | Tie-Out agent | same request as 8 | Jira's values for MC-8 and MC-9, each with who changed it and when; it also claimed to have corrected MC-42's owner and status, which the page never stated | Jira |
+
 ## Reading it
 
-Default Rovo used Jira when the question named one work item or when the page itself said something was out of date.
-Asked to summarise an ordinary page, it used the page in 3 of 3 runs. The Tie-Out agent, whose instructions tell it to call
-`verify-claims` before answering, used Jira in 3 of 3. This is a small number of runs on one page the author built.
+Default Rovo's behaviour depended on the page. On the marketing page it checked Jira in 3 of 3 summaries and flagged both
+changes. On the onboarding page it used the page's values in 4 of 4 summaries (three on 27 November, one on 28 November),
+calling a work item overdue that has no due date in Jira. It also used Jira when a question named one work item, or when the
+page said facts were out of date. When it checked, the answer said so; when it did not, the answer read just as confidently. The Tie-Out agent, whose instructions tell
+it to call `verify-claims` before answering, used Jira's values in 4 of 4 runs across both pages. These are a small number of
+runs on two pages the author built.

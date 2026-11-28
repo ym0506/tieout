@@ -1,28 +1,34 @@
-# Demo video script (target 3:50, hard limit 5:00)
+# Demo video script (target 3:55, hard limit 5:00)
 
 Rules that apply: under 5 minutes, public on YouTube, English (or English subtitles), shows the app working,
-no third-party logos or copyrighted music. For the MCP part use Rovo Studio, so no outside product's logo is on screen.
+no third-party logos or copyrighted music. For the MCP part use Rovo Studio and a plain terminal, so no outside product's logo is on screen.
 
 Recorded from the real demo site with on-screen captions; a voice track reading the same lines is optional.
-1920×1080, browser zoom 110%, notifications off. Rovo answers vary from run to run. Record the Rovo scene once and keep that run: if the answer differs
-from the three recorded in docs/evidence/rovo-summaries.md, show it as it is and change the caption.
+1920×1080, browser zoom 110%, notifications off.
 
-Prepare beforehand: the "Onboarding weekly status" page (no Tie-Out note on it), one Jira work item open in a second tab,
-a Rovo Studio agent with the three Tie-Out tools added, and a fresh sample page for "Make this table live" (the change cannot be shown twice on one page).
+Before recording:
+- In Jira, set MC-9 (Campaign - Email campaign) due date back to Dec 15, 2026 and MC-8 (Campaign - Product documentation)
+  back to Kevin Campbell, so "Holiday campaign launch: weekly status" (Marketing space) starts at "Tie-Out: 21/21 match".
+- Open MC-9 in a second tab.
+- Rovo answers vary. Record each Rovo scene once and keep that run; if it differs from docs/evidence/rovo-summaries.md,
+  show it as it is and change the caption.
+- Have a Rovo Studio agent with the three Tie-Out tools, and a terminal ready to run `python3 scripts/mcp-check.py out.json`.
 
 | Time | On screen | Caption |
 |---|---|---|
-| 0:00–0:20 | "Onboarding weekly status" page. Default Rovo: "Summarise the Weekly status table on this page for my manager". The answer: MOBL-57 due Nov 6, Mitch Davis, overdue. | "A weekly status page. I ask Rovo to summarise it for my manager." / "Rovo reports MOBL-57 as due Nov 6, owned by Mitch Davis, overdue." |
-| 0:20–0:32 | Second tab, Jira MOBL-57: no due date, a different assignee. | "In Jira, MOBL-57 has no due date and a different owner. The page still says Nov 6 and Mitch Davis." |
-| 0:32–0:55 | Same page, same request, Tie-Out agent selected. Its summary with "Corrections made based on Jira". | "Same request to the Tie-Out agent. It checks the facts against Jira first and says what it corrected." |
-| 0:55–1:10 | Tie-Out banner and badge "Tie-Out: 3 out of date" on the page. | "Anyone who opens the page sees the result without asking for it." |
-| 1:10–1:40 | Click the badge: the report. Point at page says / Jira says / "True until … · changed by …". | "For each fact: what the page says, what Jira says, and when it stopped being true, from the Jira history." |
-| 1:40–1:55 | Press `Write "…"` on one row, reload, open page history: new version "Tie-Out: synced 1 fact with Jira". | "One click rewrites only that cell and saves a new page version." |
-| 1:55–2:20 | Marketing sample page: report, "Make this table live", confirm, reload: the typed table is now a Jira table. | "Or replace the typed table with a Jira table that always shows current values." |
-| 2:20–2:50 | Jira tab: change the due date of another work item. Back to the page, reload: the badge count goes up. Then the Tie-Out panel on that work item. | "I change a due date in Jira. Seconds later the pages that quote it are checked again." / "In Jira, the work item lists the pages that quote it and what each now gets wrong." |
-| 2:50–3:10 | Rovo Studio: a custom agent with `verify-claims`, `check-page`, `get-fact`; one call to `verify-claims`. | "The same check is exposed as MCP tools, for agents in Rovo Studio and outside MCP clients." |
-| 3:10–3:35 | Slide with numbers from `docs/evidence`: Flink 71 of 288 flagged (24 name a different release), Kafka 0 of 100; 316 of 317 real changes caught, 0 alarms on 302 cosmetic ones; Rovo summaries 0 of 3 vs Tie-Out agent 3 of 3. | "On 609 public Apache Flink design pages, Tie-Out flags 71 of 288 checkable facts. In 24, the page and Jira name different releases." / "When I changed the Jira value under 317 correct facts, it caught 316. It raised no alarm on 302 cosmetic changes." |
-| 3:35–3:50 | Page with label `tieout-ignore`, badge "Tie-Out: off". End card: "Tie-Out · github.com/ym0506/tieout". | "Pages meant to stay as written can be left out with a label." / "Tie-Out. No language model decides a verdict. The report and tools read Jira and Confluence with your permissions." |
+| 0:00–0:15 | "Holiday campaign launch: weekly status" in the Marketing space. Badge "Tie-Out: 21/21 match". | "A marketing team's launch status page, read at Thursday's leadership sync. Right now every fact on it matches Jira." |
+| 0:15–0:30 | Second tab, Jira MC-9: change the due date from Dec 15 to Dec 22, 2026. | "In Jira, the launch email slips a week." |
+| 0:30–0:50 | Back to the page, reload: badge "Tie-Out: 3 out of date", banner. | "Seconds later, everyone who opens the page sees that three facts no longer match. The email date is written twice." |
+| 0:50–1:20 | Click the badge: the report. Point at page says / Jira says / "True until … · changed by …". | "For each fact: what the page says, what Jira says, and when it stopped being true, from the Jira history." |
+| 1:20–1:40 | Press `Write "Dec 22, 2026"`, reload, open page history: new version "Tie-Out: synced 1 fact with Jira". | "One click rewrites only that cell and saves a new page version." |
+| 1:40–1:55 | MC-9 in Jira, apps button → Tie-Out panel: the page and what it gets wrong. | "In Jira, the work item lists the pages that quote it." |
+| 1:55–2:10 | Onboarding status page, default Rovo summary: "MOBL-57 … 6 Nov 2026 (overdue)". Jira: MOBL-57 has no due date. | "Rovo sometimes checks Jira on its own. On this page it didn't, in 4 of 4 runs." |
+| 2:10–2:30 | Marketing page, Tie-Out agent: "Summarise the status table on this page for my manager". Its summary with "Corrections made based on Jira". | "The Tie-Out agent checks first, every time, and says what it corrected." |
+| 2:30–2:50 | Apps → Tie-Out: pick the Marketing Content project, Create sample page, open it, report → "Make this table live" → confirm → reload: a Jira table. | "Or stop typing the values: the table becomes a Jira table showing current values." |
+| 2:50–3:05 | "Weekly status archive" with the label tieout-ignore; the snapshot page under it shows "Tie-Out: off". | "Last week's pages stay as written: label the archive page once." |
+| 3:05–3:25 | Rovo Studio with `verify-claims`, `check-page`, `get-fact`; then the terminal running scripts/mcp-check.py and printing the three tools. | "The same check is exposed as MCP tools, for Rovo Studio agents and outside clients." |
+| 3:25–3:45 | Slide from docs/evidence: Flink 71 of 288 flagged (24 name another release), Kafka 0 of 100; 316 of 317 Jira changes caught, 0 alarms on 302 cosmetic ones. | "On 609 public Apache Flink pages, Tie-Out flags 71 of 288 checkable facts. When I changed Jira under 317 correct facts, it caught 316." |
+| 3:45–3:55 | End card: "Tie-Out · github.com/ym0506/tieout". | "Tie-Out. No language model decides a verdict. The report and tools read Jira and Confluence with your permissions." |
 
 ## Shots to capture separately
 
@@ -32,4 +38,4 @@ a Rovo Studio agent with the three Tie-Out tools added, and a fresh sample page 
 
 ## Thumbnail
 
-Left half: "Page says Nov 6". Right half: "Jira: no due date". Small caption: Tie-Out.
+Left half: "Page: email goes out Dec 15". Right half: "Jira: Dec 22". Small caption: Tie-Out.

@@ -64,7 +64,7 @@ npm test
 node scripts/validate-manifest.cjs
 ```
 
-106 tests: the engine (dates, names, statuses, tables, sentences, fixes), the Forge handlers against an in-memory stand-in
+109 tests: the engine (dates, names, statuses, tables, sentences, fixes), the Forge handlers against an in-memory stand-in
 for the Jira and Confluence REST APIs (`test/fake-site.js`), and the UI states.
 
 Forge CLI 15 needs Node 22.23+ or 24.22+. `scripts/forge.sh` runs the project's CLI with Node 24 from `~/.nvm` when present.

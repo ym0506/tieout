@@ -19,7 +19,7 @@ The first time you open a Tie-Out screen, Atlassian asks you to **Allow access**
 ## See it work on your own data (about 3 minutes)
 
 1. In Confluence, open **Apps → Tie-Out**.
-2. Under *Try it on your own data*, pick a space and press **Create sample page**. Tie-Out builds a status page from recent Jira work items, preferring ones with a due date and an owner, and writes a few facts out of date on purpose. A note at the top of the page says exactly which ones and how many.
+2. Under *Try it on your own data*, pick a space and a Jira project (business projects such as Marketing are listed first; *Any project* also works) and press **Create sample page**. Tie-Out builds a status page from recent Jira work items, preferring ones with a due date and an owner, and writes a few facts out of date on purpose. A note at the top of the page says exactly which ones and how many.
 3. Open the sample page. The badge under the title shows the same number, for example **Tie-Out: 3 out of date**, and a banner appears at the top.
 4. Click the badge. The report lists what the page says, what Jira says, and the result for each fact.
 5. Press **Write "…"** on one row, then **Reload the page**. That one cell changed, and the page history shows a new version by you.
@@ -34,7 +34,7 @@ You don't need the sample: any page works. Write a table with the columns `Work 
 
 ## Make a table live
 
-On the sample page, open the report (click the badge or press **Review** in the banner) and scroll to **Keep this table current**. Press **Make this table live**, then **Replace with a live Jira table**, and reload. The typed table is now a Jira table showing Jira's current values; the change is a new page version you can undo from the page history. The summary sentence under the table is still typed, so the badge keeps counting it.
+On the sample page, open the report (click the badge or press **Review** in the banner) and scroll to **Keep this table current**. Press **Make this table live**, then **Replace with a live Jira table**, and reload. The typed table is now a Jira table showing Jira's current values, sorted by due date; people without Jira access see an empty table, and the report says so before you confirm. The change is a new page version you can undo from the page history. The summary sentence under the table is still typed, so the badge keeps counting it.
 
 Try it on a table that also has a column such as `Notes`: Tie-Out does not offer it and says which column is in the way.
 
@@ -44,7 +44,7 @@ After the install Tie-Out reads the pages that already existed in the background
 
 ## Keep a page out of it
 
-Add the label `tieout-ignore` to a page, click the badge once to open the report, and reload. The badge now reads **Tie-Out: off**, no banner appears, and the report notes that background checks are off. To switch it back on, remove the label and open the report again.
+Add the label `tieout-ignore` to a page, click the badge once to open the report, and reload. A label on a parent page, such as a "Weekly status archive", also leaves out every page under it. The badge now reads **Tie-Out: off**, no banner appears, and the report notes that background checks are off. To switch it back on, remove the label and open the report again.
 
 ## Rovo agent
 
