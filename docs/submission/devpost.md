@@ -19,13 +19,13 @@ Program managers, marketing operations leads and HR coordinators often keep a we
 
 On the Codegeist demo site I wrote one for a holiday marketing campaign: six campaign work items under the launch, each with its owner, due date and status, all matching Jira. Then, in Jira, the launch email slipped from Dec 15 to Dec 22 and the product documentation got a new owner. About three seconds later the page showed "Tie-Out: 3 out of date" and a banner; the email date is written twice on the page, once in the table and once in the summary.
 
-I also wanted to see what an AI assistant does with such a page. On the marketing page, Rovo's summary checked the work items in Jira and flagged both changes, in 3 of 3 runs. On a second page, an onboarding status page made from Tie-Out's sample with two facts written wrong on purpose and the note removed, Rovo used the page's values in 4 of 4 runs. It reported a work item as three weeks overdue that has no due date in Jira. When Rovo checked, its answer said so; when it didn't, the answer read just as confidently. The Tie-Out agent, which calls `verify-claims` before answering, used Jira's values in 4 of 4 runs on the two pages and listed what it had corrected. Every run is recorded in `docs/evidence/rovo-summaries.md`.
+I also wanted to see what an AI assistant does with such a page. On the marketing page, Rovo's summary checked the work items in Jira and flagged both changes, in 3 of 3 runs. The second page is an onboarding status page I made from Tie-Out's sample page, with work items from a software project. The sample writes two facts wrong on purpose and says so in a note; I removed the note. There, Rovo used the page's values in 4 of 4 runs. It reported a work item as three weeks overdue that has no due date in Jira. When Rovo checked, its answer said so; when it didn't, the answer read just as confidently. The Tie-Out agent, which calls `verify-claims` before answering, used Jira's values in all 4 of its runs (3 on the onboarding page, 1 on the marketing page). It also lists what it corrected, and that list was not always right: in 2 of the 4 runs it named corrections that weren't needed, such as a row that already said TBD, or an owner the page never stated. Every run is recorded in `docs/evidence/rovo-summaries.md`.
 
 This matches an accepted answer on the Atlassian Community: Rovo works from whatever content the user can open, and it does not reliably pick the right version when pages disagree ([thread](https://community.atlassian.com/forums/Rovo-questions/How-does-Rovo-handle-conflicting-or-incomplete-information/qaa-p/3268873)). The other answers there suggest archiving old pages or finding duplicates, which doesn't say which value is right.
 
 The name comes from auditing, where checking each figure in a report against its source is called tying out. Tie-Out does that for the dates, owners and statuses written on Confluence pages.
 
-I also wanted to know how often pages and Jira disagree, so I ran Tie-Out's engine over public Apache data. On 609 Apache Flink design pages, Tie-Out flags 71 of the 288 facts it could check (24.7%). In 24 of them the page names one release and Jira another, and in 41 the page names a release where Jira has no fix version. The other 6 are 4 version-naming differences, 1 status and 1 case where Tie-Out misread the page, so in 70 of the 71 the page and Jira really do differ, though not always because the page is wrong. On 72 Apache Kafka release plans, none of the 100 checkable facts disagree. These pages state releases and statuses, so this measures those two fields; due dates and owners are covered by the tests and the demo site, not by this data. The scripts, the raw results and the limits are in the repository (`docs/evidence`), with the Rovo runs in `docs/evidence/rovo-summaries.md`.
+I also wanted to know how often pages and Jira disagree, so I ran Tie-Out's engine over public Apache data. On 609 Apache Flink design pages, Tie-Out flags 71 of the 288 facts it could check (24.7%). In 24 of them the page names one release and Jira another, and in 41 the page names a release where Jira has no fix version. The other 6 are 4 version-naming differences, 1 status and 1 case where Tie-Out misread the page, so in 70 of the 71 the page and Jira really do differ, though not always because the page is wrong. On 72 Apache Kafka release plan pages, none of the 100 checkable facts disagree. These pages state releases and statuses, so this measures those two fields; due dates and owners are covered by the tests and the demo site, not by this data. The scripts, the raw results and the limits are in the repository (`docs/evidence`), with the Rovo runs in `docs/evidence/rovo-summaries.md`.
 
 ## What it does
 
@@ -35,11 +35,11 @@ A badge under the page title shows the result, for example "Tie-Out: 3 out of da
 
 An out-of-date row has a button such as `Write "Dec 22, 2026"`. It rewrites that cell or word in the author's own date style and saves a new page version; only that text changes in the page body. "Update from Jira" in the banner does all of them at once. A fact Tie-Out cannot rewrite safely is marked "edit by hand" instead.
 
-When a work item changes in Jira, an event re-checks only the pages that quote it. On the demo site I timed this three times from the production logs: 3, 5 and 8 seconds after the change. In Jira, a panel on the work item lists the pages that quote it and what each one now gets wrong.
+When a work item changes in Jira, an event re-checks only the pages that quote it. On the demo site, across six changes, the re-check finished 2 to 5 seconds after the change, going by the Jira change history and the production log (`docs/evidence/recheck-timing.md`). In Jira, a panel on the work item lists the pages that quote it and what each one now gets wrong.
 
 For agents, the Tie-Out Rovo agent and its `verify-before-publish` skill check a draft before it is sent and correct it. The same check is available as three MCP tools through `rovo:mcp`: `verify-claims`, `check-page` and `get-fact`. Custom agents in Rovo Studio can use them, and outside MCP clients can too once an admin turns that on.
 
-When a page is out of date, Tie-Out asks Teamwork Graph who owns the page and which pages it links to, so you can see who should fix it and where the same fact may be repeated.
+When a page is out of date, Tie-Out asks Teamwork Graph who owns the page and which pages it links to, so you can see who should fix it and where the same fact may be repeated. On the demo site the launch status page links to the campaign plan, and the report shows the plan with its own count: 2 out of date.
 
 When every column of a status table is one Tie-Out understands (work item, summary, owner, due date, status, fix version, priority), the report offers "Make this table live". After one more confirmation it replaces the table with a Jira table, the Confluence Jira macro, which shows Jira's current values to everyone who can open Jira. Rows are then sorted by due date, and the report warns that people who cannot open Jira will see an empty table. A table with any other column, such as Notes, is left alone, and the report says which column is in the way.
 
@@ -76,12 +76,12 @@ So that a correction changes only one cell, Tie-Out records where each fact sits
 ## Accomplishments that I'm proud of
 
 - With the version rule fixed, I changed the Jira value under each of the 317 facts on the Apache pages that were right, in a copy of Jira's answers. Tie-Out marked 316 of them out of date. In a second pass I made only cosmetic changes, under the 302 of those facts where one applied, such as `1.18` to `1.18.0` or renaming a status within its category. It raised no alarm on any of them.
-- I kept one data set back while tuning: 1,380 Apache Kafka design pages (KIPs). They are mostly prose, so Tie-Out found only 23 facts it could check there, and flagged 5. Reading each against the page, 3 are real disagreements, 1 is a misreading (a ZooKeeper version in the same sentence as a Kafka work item) and 1 is debatable: the page says "ongoing" while Jira says "Open", which Apache projects use for active work. I left the misreading unfixed, because changing the rules after seeing these pages would mean they were no longer held out. The details are in `docs/evidence`.
+- I kept one data set back while tuning: 1,380 Apache Kafka design pages (KIPs), a different set from the release plans above. They are mostly prose, so Tie-Out found only 23 facts it could check there, and flagged 5. Reading each against the page, 3 are real disagreements, 1 is a misreading (a ZooKeeper version in the same sentence as a Kafka work item) and 1 is debatable: the page says "ongoing" while Jira says "Open", which Apache projects use for active work. I left the misreading unfixed, because changing the rules after seeing these pages would mean they were no longer held out. The details are in `docs/evidence`.
 - An outside MCP client I wrote with only the Python standard library connected to the tools through Atlassian's OAuth consent (details in the MCP bonus note).
 
 ## What I learned
 
-Rovo checked Jira on its own more often than I expected. What I couldn't predict was when, and an answer that didn't check looked as sure as one that did. That's why the Tie-Out agent always calls the same check first and says what it corrected.
+Rovo checked Jira on its own more often than I expected. I couldn't predict when, and an answer that didn't check looked as sure as one that did. So the Tie-Out agent calls the same check before every answer. Its own list of corrections still needs work, as the runs above show.
 
 I learned more from measuring on public data than I would have from another feature.
 
@@ -91,6 +91,7 @@ I learned more from measuring on public data than I would have from another feat
 - Sentence rules that can tell whose version a number is, the case the held-out pages exposed.
 - Custom fields, and Jira Product Discovery and Goals as sources.
 - Making a single sentence live, not only a whole table.
+- Building the agent's list of corrections from the tool's result, not from the model's wording.
 - A weekly note to page owners, using the owner relationship from Teamwork Graph.
 
 ## Links

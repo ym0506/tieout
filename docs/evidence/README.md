@@ -102,7 +102,8 @@ The cache is now keyed on every work item in the batch. With that fixed, and wit
 
 Raw output: `apache-flink-flips.json`, `apache-kafka-release-plans.json`, `seeded-changes.json`, `apache-kafka-kips-heldout.json`.
 
-Other records: `rovo-summaries.md` (default Rovo and the Tie-Out agent on a page that disagrees with Jira, every run),
+Other records: `recheck-timing.md` (how long a Jira change takes to reach the page, six changes),
+`rovo-summaries.md` (default Rovo and the Tie-Out agent on a page that disagrees with Jira, every run),
 `mcp-external-client.json` (an outside MCP client calling the tools through Atlassian's OAuth consent, via `scripts/mcp-check.py`).
 
 What this data does not cover: these Apache pages state releases and statuses, so the measurement and the seeded test

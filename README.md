@@ -2,8 +2,10 @@
 
 Tie-Out checks the facts written on Confluence pages against Jira, the system of record.
 
-A status page says "PAY-12 ships Dec 3, owner Minsu". Two weeks ago Jira moved it to Dec 17 and reassigned it.
-Nobody edited the page. People read the page, and when an AI assistant is asked to summarise it, it repeats the old date too.
+A marketing team's launch status page says the email campaign goes out Dec 15 and Kevin owns the product documentation.
+Since then, Jira moved the email to Dec 22 and gave the documentation to someone else. Nobody edited the page, and people
+still read it. Asked to summarise pages like this, Rovo sometimes checked Jira and sometimes repeated the page
+([recorded runs](docs/evidence/rovo-summaries.md)).
 
 Tie-Out reads the due dates, owners, statuses, fix versions and priorities that a page states next to a Jira work item,
 compares each with Jira, and marks the ones that are no longer true, with the date they stopped being true and one click to correct them.

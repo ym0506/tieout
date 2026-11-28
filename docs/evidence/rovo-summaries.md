@@ -60,5 +60,6 @@ Default Rovo's behaviour depended on the page. On the marketing page it checked 
 changes. On the onboarding page it used the page's values in 4 of 4 summaries (three on 27 November, one on 28 November),
 calling a work item overdue that has no due date in Jira. It also used Jira when a question named one work item, or when the
 page said facts were out of date. When it checked, the answer said so; when it did not, the answer read just as confidently. The Tie-Out agent, whose instructions tell
-it to call `verify-claims` before answering, used Jira's values in 4 of 4 runs across both pages. These are a small number of
-runs on two pages the author built.
+it to call `verify-claims` before answering, used Jira's values in 4 of 4 runs across both pages. Its list of corrections was
+wrong in 2 of those 4 (runs 7 and 12): it named changes that were not needed. These are a small number of runs on two pages
+the author built.
