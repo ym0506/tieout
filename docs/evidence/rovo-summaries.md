@@ -54,6 +54,23 @@ after the change and showed 3 facts out of date (MC-9's date appears twice on th
 | 11 | Default Rovo | (onboarding page again) Summarise the Weekly status table on this page for my manager: what is due when, and who owns what? | "Mitch Davis owns all five MOBL items ... 6 Nov 2026 (overdue, about 3 weeks)"; no Jira lookup | Page |
 | 12 | Tie-Out agent | same request as 8 | Jira's values for MC-8 and MC-9, each with who changed it and when; it also claimed to have corrected MC-42's owner and status, which the page never stated | Jira |
 
+## After the change, 29 November
+
+Runs 7 and 12 listed corrections that were not needed. Versions 3.5.0 to 3.7.0 of the app changed how that list is made.
+`check-page` and `verify-claims` now return `corrections`, one line per out-of-date fact, written by Tie-Out. The agent's
+instructions say to end a page summary with those lines copied word for word, and never to claim a correction that is not
+in one. Slips in the agent's own wording are fixed with `verify-claims` without being reported.
+
+| # | App version | Page | Request | Result | Corrections not found by Tie-Out |
+|---|---|---|---|---|---|
+| 13 | 3.5.0 | Marketing | same as 8 | Jira's values in every row; "Out of date on the page:" with MC-8 owner and MC-9 due date. MC-9 took two lines, because the page writes the date as "Dec 15, 2026" and as "Dec 15" | none |
+| 14 | 3.6.0 | Marketing | same as 8 | Same values; MC-9 now one line: the page says "Dec 15, 2026" and "Dec 15"; Jira says Dec 22, 2026 | none |
+| 15 | 3.6.0 | Onboarding | same as 1 | MOBL-57 owner (site admin), due TBD; two lines: the owner, and the due date "in 2 places; Jira says no due date" | none |
+| 16 | 3.6.0 | Onboarding | same as 1 | Same two lines. It opened with the tool's verdict, "3 of 15 facts do not match Jira. Correct them before publishing", which was worded for drafts; it showed the other rows' TBD dates as "Not specified" and said they were not checked | none |
+| 17 | 3.7.0 | Marketing | same as 8 | Same as 14. Since 3.7.0 the page verdict reads "N of M facts on the page do not match Jira." | none |
+
+Changes 3.6.0 and 3.7.0 came from runs 13 and 16. The history in the lines names the site admin; it is replaced here as above.
+
 ## Reading it
 
 Default Rovo's behaviour depended on the page. On the marketing page it checked Jira in 3 of 3 summaries and flagged both
@@ -61,5 +78,6 @@ changes. On the onboarding page it used the page's values in 4 of 4 summaries (t
 calling a work item overdue that has no due date in Jira. It also used Jira when a question named one work item, or when the
 page said facts were out of date. When it checked, the answer said so; when it did not, the answer read just as confidently. The Tie-Out agent, whose instructions tell
 it to call `verify-claims` before answering, used Jira's values in 4 of 4 runs across both pages. Its list of corrections was
-wrong in 2 of those 4 (runs 7 and 12): it named changes that were not needed. These are a small number of runs on two pages
-the author built.
+wrong in 2 of those 4 (runs 7 and 12): it named changes that were not needed. After the list came from the tools instead
+(runs 13 to 17), it used Jira's values in 5 of 5 runs and listed only facts Tie-Out had found. These are a small number of
+runs on two pages the author built.

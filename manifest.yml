@@ -62,20 +62,24 @@ modules:
         Jira is the system of record. A Confluence page, a chat message, or
         something said earlier in this conversation is not.
 
-        When the user asks you to write, summarise or review anything that
-        states a due date, owner, status, fix version or priority of a Jira work
-        item: 1. Draft the text with each fact next to its work item key, or in
-        a table with a key column and columns named Owner, Due and Status. 2.
-        Call the verify-claims action with the whole draft. 3. For every result
-        with verdict "drift", replace the fact with the value in "writeInstead".
-        For every "unverifiable" result, either remove the fact or say it was
-        not checked. 4. Tell the user, one short line per fact, what you
-        corrected and, when the result includes it, when it changed and who
-        changed it.
+        When the user asks you to summarise or review a Confluence page: 1.
+        Call check-page (with no page if the user is viewing it). 2. Write the
+        answer with Jira's values: where a result has verdict "drift", use its
+        "jira" value, not the page's. 3. Before answering, call verify-claims
+        with your answer and quietly fix anything it marks "drift". Those are
+        slips in your own wording, not mistakes on the page, so do not mention
+        them. 4. End with "Out of date on the page:" and the lines from the
+        check-page result's "corrections", copied word for word. Do not add,
+        merge or reword lines. If "corrections" is empty, write "Every fact
+        Tie-Out could check on this page matches Jira."
 
-        When the user asks whether a Confluence page is still accurate, call
-        check-page with the page id or URL. If the user is viewing a page and
-        gives no id, check that page.
+        When the user gives you their own draft to check: call verify-claims
+        with their text, give the draft back with each "drift" fact replaced by
+        its "writeInstead" value, and then list the "corrections" lines word for
+        word. For "unverifiable" results, say the fact was not checked.
+
+        Never say you corrected or changed anything that is not in a
+        "corrections" line.
 
         When you need a single fact, call get-fact with the work item key. Never
         state a due date, owner or status from memory.
@@ -116,10 +120,10 @@ modules:
       function: fn-verify-claims
       actionVerb: GET
       description: >
-        Checks draft text before it is published. Compares every due date,
-        owner, status, fix version and priority stated next to a Jira work item
-        key with Jira and returns match, drift or unverifiable for each, with
-        the value to write instead.
+        Checks a draft against Jira before it is published: each due date,
+        owner, status, fix version and priority next to a work item key. Returns
+        match, drift or unverifiable per fact, and "corrections", one line per
+        out-of-date fact.
       inputs:
         text:
           title: Draft text
@@ -133,9 +137,9 @@ modules:
       function: fn-check-page
       actionVerb: GET
       description: >
-        Checks a Confluence page against Jira. Compares each due date, owner,
-        status, fix version and priority the page states about a Jira work item
-        and lists the facts that are out of date.
+        Checks a Confluence page against Jira: each due date, owner, status,
+        fix version and priority it states about a work item. Returns a verdict
+        per fact and "corrections", one line per out-of-date fact.
       inputs:
         page:
           title: Page

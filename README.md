@@ -22,8 +22,8 @@ The name comes from audit practice: a report is "tied out" when every figure in 
 | Confluence page, top banner | Shown only when something on the page is out of date. "Update from Jira" rewrites the facts in place. |
 | Jira work item panel | The pages that quote this work item, and which of them now say something it no longer says. |
 | Confluence → Apps → Tie-Out | Site overview, page scan, and a sample page built from your own work items. |
-| Rovo agent "Tie-Out" | Verifies a draft or a page before you rely on it. |
-| MCP server "Tie-Out" | Three tools for custom agents in Rovo Studio and third-party MCP clients: `verify-claims`, `check-page`, `get-fact`. |
+| Rovo agent "Tie-Out" | Verifies a draft or a page before you rely on it, and lists what is out of date in lines Tie-Out writes, not the model. |
+| MCP server "Tie-Out" | Three tools for custom agents in Rovo Studio and third-party MCP clients: `verify-claims`, `check-page`, `get-fact`. The first two return a `corrections` list, one line per out-of-date fact. |
 
 ## How it decides
 
@@ -66,7 +66,7 @@ npm test
 node scripts/validate-manifest.cjs
 ```
 
-109 tests: the engine (dates, names, statuses, tables, sentences, fixes), the Forge handlers against an in-memory stand-in
+110 tests: the engine (dates, names, statuses, tables, sentences, fixes), the Forge handlers against an in-memory stand-in
 for the Jira and Confluence REST APIs (`test/fake-site.js`), and the UI states.
 
 Forge CLI 15 needs Node 22.23+ or 24.22+. `scripts/forge.sh` runs the project's CLI with Node 24 from `~/.nvm` when present.

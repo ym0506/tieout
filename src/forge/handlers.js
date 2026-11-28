@@ -176,17 +176,47 @@ function slim(r) {
   return out;
 }
 
-function toolReport(report, subject) {
+const FIELD_NAME = { due: 'due date', assignee: 'owner', status: 'status', fixVersion: 'fix version', priority: 'priority' };
+
+/**
+ * One line per out-of-date fact, written by Tie-Out rather than by the agent, so an agent can repeat
+ * exactly what was found and nothing more. The same fact written in several places is one line.
+ */
+function correctionLines(results, where) {
+  const groups = new Map();
+  for (const r of results) {
+    if (r.verdict !== 'drift') continue;
+    const k = `${r.issueKey}|${r.field}`;
+    const g = groups.get(k) || { r, places: 0, raws: [] };
+    g.places += 1;
+    if (!g.raws.includes(r.raw)) g.raws.push(r.raw);
+    groups.set(k, g);
+  }
+  return [...groups.values()].map(({ r, places, raws }) => {
+    const name = FIELD_NAME[r.field] || r.field;
+    const jira = r.actual ? r.actual.display : 'nothing';
+    const said = raws.map((x) => `"${x}"`).join(' and ');
+    const count = places > raws.length ? ` (in ${places} places)` : '';
+    const s = slim(r);
+    const changed = s.changed ? ` (${s.changed})` : '';
+    return `${r.issueKey} ${name}: ${where} says ${said}${count}; Jira says ${jira}${changed}.`;
+  });
+}
+
+function toolReport(report, subject, where = 'the text') {
   const { counts } = report;
   let verdict;
   if (!counts.total) verdict = 'No checkable facts found. Tie-Out checks due dates, owners, statuses, fix versions and priorities that are stated next to a work item key such as PAY-12.';
-  else if (counts.drift) verdict = `${counts.drift} of ${counts.total} facts do not match Jira. Correct them before publishing.`;
+  else if (counts.drift) verdict = where === 'the page'
+    ? `${counts.drift} of ${counts.total} facts on the page do not match Jira.`
+    : `${counts.drift} of ${counts.total} facts do not match Jira. Correct them before publishing.`;
   else if (counts.unverifiable) verdict = `${counts.match} facts match Jira; ${counts.unverifiable} could not be checked.`;
   else verdict = `All ${counts.total} facts match Jira.`;
   return {
     subject,
     verdict,
     counts,
+    corrections: correctionLines(report.results, where),
     results: report.results.map(slim),
     checkedAt: report.checkedAt,
     source: 'Jira (system of record), read with the caller’s permissions',
@@ -203,7 +233,7 @@ export async function verifyClaimsAction(payload, context) {
   if (!text || !String(text).trim()) return { error: 'Provide the draft text to check in `text`.' };
   try {
     const report = await tieout(cloudIdOf(context, payload)).verifyText(String(text), { as: 'user' });
-    return toolReport(report, 'draft');
+    return toolReport(report, 'draft', 'the text');
   } catch (e) {
     if (isConsent(e)) throw e;
     return { error: `Tie-Out could not check the draft: ${e.message}` };
@@ -224,7 +254,7 @@ export async function checkPageAction(payload, context) {
   if (!pageId) return { error: 'Provide a Confluence page id or page URL in `page`.' };
   try {
     const report = await tieout(cloudIdOf(context, payload)).checkPage(pageId, { as: 'user', withContext: false });
-    return { ...toolReport(report, `page "${report.page.title}"`), page: report.page };
+    return { ...toolReport(report, `page "${report.page.title}"`, 'the page'), page: report.page };
   } catch (e) {
     if (isConsent(e)) throw e;
     return { error: `Tie-Out could not check page ${pageId}: ${e.message}` };

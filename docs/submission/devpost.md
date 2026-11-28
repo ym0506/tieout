@@ -19,7 +19,7 @@ Program managers, marketing operations leads and HR coordinators often keep a we
 
 On the Codegeist demo site I wrote one for a holiday marketing campaign: six campaign work items under the launch, each with its owner, due date and status, all matching Jira. Then, in Jira, the launch email slipped from Dec 15 to Dec 22 and the product documentation got a new owner. About three seconds later the page showed "Tie-Out: 3 out of date" and a banner; the email date is written twice on the page, once in the table and once in the summary.
 
-I also wanted to see what an AI assistant does with such a page. On the marketing page, Rovo's summary checked the work items in Jira and flagged both changes, in 3 of 3 runs. The second page is an onboarding status page I made from Tie-Out's sample page, with work items from a software project. The sample writes two facts wrong on purpose and says so in a note; I removed the note. There, Rovo used the page's values in 4 of 4 runs. It reported a work item as three weeks overdue that has no due date in Jira. When Rovo checked, its answer said so; when it didn't, the answer read just as confidently. The Tie-Out agent, which calls `verify-claims` before answering, used Jira's values in all 4 of its runs (3 on the onboarding page, 1 on the marketing page). It also lists what it corrected, and that list was not always right: in 2 of the 4 runs it named corrections that weren't needed, such as a row that already said TBD, or an owner the page never stated. Every run is recorded in `docs/evidence/rovo-summaries.md`.
+I also wanted to see what an AI assistant does with such a page. On the marketing page, Rovo's summary checked the work items in Jira and flagged both changes, in 3 of 3 runs. The second page is an onboarding status page I made from Tie-Out's sample page, with work items from a software project. The sample writes two facts wrong on purpose and says so in a note; I removed the note. There, Rovo used the page's values in 4 of 4 runs. It reported a work item as three weeks overdue that has no due date in Jira. When Rovo checked, its answer said so; when it didn't, the answer read just as confidently. The Tie-Out agent, which runs Tie-Out's check before answering, used Jira's values in all 4 of its first runs (3 on the onboarding page, 1 on the marketing page). It also listed what it had corrected, and in 2 of those 4 runs the list named corrections that weren't needed, such as a row that already said TBD, or an owner the page never stated. So I changed the tools to write that list themselves, one line per out-of-date fact, and the agent now copies the lines word for word. In 5 runs since then, on both pages, it listed what Tie-Out found and nothing else. Every run is recorded in `docs/evidence/rovo-summaries.md`.
 
 This matches an accepted answer on the Atlassian Community: Rovo works from whatever content the user can open, and it does not reliably pick the right version when pages disagree ([thread](https://community.atlassian.com/forums/Rovo-questions/How-does-Rovo-handle-conflicting-or-incomplete-information/qaa-p/3268873)). The other answers there suggest archiving old pages or finding duplicates, which doesn't say which value is right.
 
@@ -37,7 +37,7 @@ An out-of-date row has a button such as `Write "Dec 22, 2026"`. It rewrites that
 
 When a work item changes in Jira, an event re-checks only the pages that quote it. On the demo site, across six changes, the re-check finished 2 to 5 seconds after the change, going by the Jira change history and the production log (`docs/evidence/recheck-timing.md`). In Jira, a panel on the work item lists the pages that quote it and what each one now gets wrong.
 
-For agents, the Tie-Out Rovo agent and its `verify-before-publish` skill check a draft before it is sent and correct it. The same check is available as three MCP tools through `rovo:mcp`: `verify-claims`, `check-page` and `get-fact`. Custom agents in Rovo Studio can use them, and outside MCP clients can too once an admin turns that on.
+For agents, the Tie-Out Rovo agent and its `verify-before-publish` skill check a draft before it is sent and correct it. The tools also return the out-of-date facts as finished lines, such as `MC-9 due date: the page says "Dec 15, 2026" and "Dec 15"; Jira says Dec 22, 2026 (true until 2026-11-28, changed by …)`, so an agent repeats what Tie-Out found instead of describing it in its own words. The same check is available as three MCP tools through `rovo:mcp`: `verify-claims`, `check-page` and `get-fact`. Custom agents in Rovo Studio can use them, and outside MCP clients can too once an admin turns that on.
 
 When a page is out of date, Tie-Out asks Teamwork Graph who owns the page and which pages it links to, so you can see who should fix it and where the same fact may be repeated. On the demo site the launch status page links to the campaign plan, and the report shows the plan with its own count: 2 out of date.
 
@@ -61,7 +61,7 @@ Modules: `confluence:contentBylineItem` with dynamic properties, `confluence:pag
 
 The report, the Jira panel and the tools read Jira and Confluence as the person using them. The badge works differently. Its count is worked out in the background with the app's access and is shown to everyone who can read the page. For that reason it leaves out facts about work items that have an issue security level or that the app cannot read. In Forge storage Tie-Out keeps page ids and titles, counts and work item keys, never field values.
 
-There are 109 automated tests. They cover the engine and the UI states, and they run the Forge handlers against an in-memory stand-in for the Jira and Confluence REST APIs.
+There are 110 automated tests. They cover the engine and the UI states, and they run the Forge handlers against an in-memory stand-in for the Jira and Confluence REST APIs.
 
 ## Challenges I ran into
 
@@ -81,7 +81,7 @@ So that a correction changes only one cell, Tie-Out records where each fact sits
 
 ## What I learned
 
-Rovo checked Jira on its own more often than I expected. I couldn't predict when, and an answer that didn't check looked as sure as one that did. So the Tie-Out agent calls the same check before every answer. Its own list of corrections still needs work, as the runs above show.
+Rovo checked Jira on its own more often than I expected. I couldn't predict when, and an answer that didn't check looked as sure as one that did. So the Tie-Out agent calls the same check before every answer. I also stopped letting the model write the list of what was out of date. When it did, it sometimes added changes that never happened. Now the tool writes the lines and the agent copies them.
 
 I learned more from measuring on public data than I would have from another feature.
 
@@ -91,7 +91,6 @@ I learned more from measuring on public data than I would have from another feat
 - Sentence rules that can tell whose version a number is, the case the held-out pages exposed.
 - Custom fields, and Jira Product Discovery and Goals as sources.
 - Making a single sentence live, not only a whole table.
-- Building the agent's list of corrections from the tool's result, not from the model's wording.
 - A weekly note to page owners, using the owner relationship from Teamwork Graph.
 
 ## Links
@@ -112,8 +111,8 @@ Tie-Out is a Forge app (`manifest.yml`, runtime `nodejs24.x`) installed in Confl
 
 ## Bonus prize notes
 
-**Best Agents (Rovo).** The app ships a `rovo:agent` named Tie-Out, a reusable `rovo:skill` named `verify-before-publish`, and three `action` modules that other agents can call as tools. Given a draft status update, the agent calls `verify-claims`, replaces each out-of-date fact with the Jira value and says what it changed.
+**Best Agents (Rovo).** The app ships a `rovo:agent` named Tie-Out, a reusable `rovo:skill` named `verify-before-publish`, and three `action` modules that other agents can call as tools. Asked about a page, the agent calls `check-page`, answers with Jira's values and ends with the out-of-date facts as Tie-Out wrote them, one line each. Given a draft status update, it calls `verify-claims`, replaces each out-of-date fact with the Jira value and lists the same kind of lines.
 
-**Best app with Atlassian MCP.** A `rovo:mcp` module named Tie-Out exposes `verify-claims` (check a draft before it is published), `check-page` (check a Confluence page by id or URL) and `get-fact` (the current due date, owner, status, fix versions and priority of a work item). The repository also has an open skill file, `skills/verify-before-publish/SKILL.md`, that tells any agent how to use them. Custom agents in Rovo Studio can add the tools directly. Outside MCP clients connect to `https://mcp.atlassian.com/forge/472dda99-d578-4070-b2ab-05a2797cf96b` after a site admin turns the tools on. I tested this on 28 November with a small client in the repository (`scripts/mcp-check.py`): OAuth 2.1 with PKCE through Atlassian's consent screen, then `tools/list` and calls to `get-fact` and `verify-claims`. Every tool reads Jira and Confluence with the calling user's permissions.
+**Best app with Atlassian MCP.** A `rovo:mcp` module named Tie-Out exposes `verify-claims` (check a draft before it is published), `check-page` (check a Confluence page by id or URL) and `get-fact` (the current due date, owner, status, fix versions and priority of a work item). The first two return a verdict for each fact and a `corrections` list with one line per out-of-date fact. The repository also has an open skill file, `skills/verify-before-publish/SKILL.md`, that tells any agent how to use them. Custom agents in Rovo Studio can add the tools directly. Outside MCP clients connect to `https://mcp.atlassian.com/forge/472dda99-d578-4070-b2ab-05a2797cf96b` after a site admin turns the tools on. I tested this on 28 November with a small client in the repository (`scripts/mcp-check.py`): OAuth 2.1 with PKCE through Atlassian's consent screen, then `tools/list` and calls to `get-fact` and `verify-claims`. Every tool reads Jira and Confluence with the calling user's permissions.
 
 **Best apps with Teamwork Graph integration.** When a page is out of date, Tie-Out calls the Teamwork Graph API (`confluencePageOwners`, `confluencePageLinkedConfluencePages`) to show who owns the page and which linked pages may repeat the same fact, each with its own Tie-Out count. Scopes: `read:graph:page:confluence`, `read:graph:user:atlassian`.

@@ -25,7 +25,7 @@ Before recording:
 | 1:30–1:50 | Press `Write "Dec 22, 2026"`, reload, open page history: new version "Tie-Out: synced 1 fact with Jira". | "One click rewrites only that cell and saves a new page version." |
 | 1:50–2:05 | MC-9 in Jira, apps button → Tie-Out panel: the page and what it gets wrong. | "In Jira, the work item lists the pages that quote it." |
 | 2:05–2:20 | Onboarding status page, default Rovo summary: "MOBL-57 … 6 Nov 2026 (overdue)". Jira: MOBL-57 has no due date. | "Rovo sometimes checks Jira on its own. On this page it didn't, in 4 of 4 runs." |
-| 2:20–2:40 | Marketing page, Tie-Out agent: "Summarise the status table on this page for my manager". Its summary uses Jira's values. | "The Tie-Out agent checks Jira before every answer." |
+| 2:20–2:40 | Marketing page, Tie-Out agent: "Summarise the status table on this page for my manager". Its summary uses Jira's values and ends with "Out of date on the page:" and two lines. | "The Tie-Out agent checks Jira first. The lines at the end are written by Tie-Out, not by the model." |
 | 2:40–3:00 | Apps → Tie-Out: pick the Marketing Content project, Create sample page, open it, report → "Make this table live" → confirm → reload: a Jira table. | "A typed table can also become a Jira table that always shows current values." |
 | 3:00–3:15 | "Weekly status archive" with the label tieout-ignore; the snapshot page under it shows "Tie-Out: off". | "To keep last week's pages as they were written, label the archive page once." |
 | 3:15–3:35 | Rovo Studio with `verify-claims`, `check-page`, `get-fact`; then the terminal running scripts/mcp-check.py and printing the three tools. | "The same check is available as MCP tools, for Rovo Studio agents and outside clients." |

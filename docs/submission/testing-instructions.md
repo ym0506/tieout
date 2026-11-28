@@ -53,7 +53,7 @@ Open Rovo Chat, choose the **Tie-Out** agent, and try:
 - On the sample page: `Is this page still accurate?`
 - Anywhere: `Check this before I send it: KEY-1 ships Dec 3 and is owned by Alice. KEY-2 is done.` (use two of your own keys)
 
-The agent calls `verify-claims`, corrects what is out of date, and tells you what it changed.
+On a page, the agent calls `check-page`, answers with Jira's values and ends with "Out of date on the page:" followed by one line per fact, as Tie-Out wrote it. For a draft, it calls `verify-claims`, corrects what is out of date and lists the same kind of lines.
 
 ## MCP tools
 

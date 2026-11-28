@@ -393,6 +393,25 @@ describe('Rovo actions and MCP tools', () => {
     });
   });
 
+  it('writes the correction lines itself, one per fact, so an agent has nothing to add', async () => {
+    const draft = '| Work item | Owner | Due |\n|---|---|---|\n| PAY-12 | Minsu | Dec 3 |\n\nPAY-12 ships Dec 3.';
+    const res = await app.verifyClaimsAction({ text: draft }, ctx);
+    expect(res.corrections).toEqual([
+      'PAY-12 owner: the text says "Minsu"; Jira says Jiyoung Park (true until 2026-11-02, changed by Lead).',
+      'PAY-12 due date: the text says "Dec 3" (in 2 places); Jira says Dec 17, 2026 (true until 2026-11-06, changed by Jiyoung Park).',
+    ]);
+    // The same fact written two ways on one page is still one line.
+    const twoWays = await app.verifyClaimsAction({ text: 'PAY-12 ships Dec 3, 2026. As agreed, PAY-12 is due Dec 3.' }, ctx);
+    expect(twoWays.corrections).toEqual([
+      'PAY-12 due date: the text says "Dec 3, 2026" and "Dec 3"; Jira says Dec 17, 2026 (true until 2026-11-06, changed by Jiyoung Park).',
+    ]);
+    const page = await app.checkPageAction({ page: '1001' }, ctx);
+    expect(page.corrections.length).toBeGreaterThan(0);
+    expect(page.corrections.every((l) => l.includes(': the page says "'))).toBe(true);
+    const good = await app.verifyClaimsAction({ text: 'PAY-12 ships Dec 17, owner: Jiyoung Park.' }, ctx);
+    expect(good.corrections).toEqual([]);
+  });
+
   it('verify-claims passes a correct draft and explains an empty one', async () => {
     const good = await app.verifyClaimsAction({ text: 'PAY-12 ships Dec 17, owner: Jiyoung Park.' }, ctx);
     expect(good.verdict).toBe('All 2 facts match Jira.');
@@ -410,6 +429,7 @@ describe('Rovo actions and MCP tools', () => {
   it('check-page accepts an id, a URL or the page in context', async () => {
     const byId = await app.checkPageAction({ page: '1001' }, ctx);
     expect(byId.counts.drift).toBe(3);
+    expect(byId.verdict).toMatch(/^3 of \d+ facts on the page do not match Jira\.$/);
     const byUrl = await app.checkPageAction({ page: 'https://acme.atlassian.net/wiki/spaces/TEAM/pages/1001/Payments+status' }, ctx);
     expect(byUrl.page.id).toBe('1001');
     const inContext = await app.checkPageAction({}, { ...ctx, confluence: { contentId: '1001' } });
