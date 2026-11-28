@@ -236,13 +236,14 @@ describe('Banner', () => {
 describe('Jira panel', () => {
   it('lists pages quoting the work item', async () => {
     bridge.invoke.mockResolvedValue({ issueKey: 'PAY-12', total: 2, pages: [
-      { id: '1', title: 'Payments status', url: '/wiki/x', counts: { total: 2, match: 1, drift: 1, unverifiable: 0 }, claims: [drift] },
+      { id: '1', title: 'Payments status', url: '/wiki/x', counts: { total: 3, match: 1, drift: 2, unverifiable: 0 }, claims: [{ ...drift, location: { kind: 'table' } }, { ...drift, id: 'PAY-12|due|2', location: { kind: 'text' } }] },
       { id: '2', title: 'Launch plan', url: null, counts: { total: 1, match: 1, drift: 0, unverifiable: 0 }, claims: [] },
     ] });
     const text = textOf((await render(<IssuePanel />)).toJSON());
     expect(text).toContain('Quoted on 2 pages.');
     expect(text).toContain('1 page says something this work item no longer says.');
-    expect(text).toContain('Due date: page says "Dec 3", this work item says "Dec 17, 2026"');
+    expect(text).toContain('Due date in a table: page says "Dec 3", this work item says "Dec 17, 2026"');
+    expect(text).toContain('Due date in the text: page says "Dec 3", this work item says "Dec 17, 2026"');
   });
 
   it('explains when no page quotes it', async () => {

@@ -45,7 +45,7 @@ export const IssuePanel = () => {
           </Inline>
           {p.claims.filter((c) => c.verdict === 'drift').map((c) => (
             <Text key={c.id} size="small">
-              {`${FIELD_LABEL[c.field] || c.field}: page says "${c.raw}", this work item says "${c.actual ? c.actual.display : ''}"`}
+              {`${FIELD_LABEL[c.field] || c.field} ${c.location && c.location.kind === 'table' ? 'in a table' : 'in the text'}: page says "${c.raw}", this work item says "${c.actual ? c.actual.display : ''}"`}
             </Text>
           ))}
         </Stack>
